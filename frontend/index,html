@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BrainBite AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{font-family:Manrope;background:#f4f4f4;margin:0}
+.container{max-width:1100px;margin:auto;padding:40px}
+.card{background:#fff;padding:30px;border-radius:16px;margin-bottom:30px;box-shadow:0 10px 25px rgba(0,0,0,.08)}
+h1,h2{margin-top:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+input,select{padding:12px;border-radius:8px;border:1px solid #ccc;width:100%}
+.btn{background:#ff4d00;color:#fff;border:none;padding:14px;border-radius:10px;font-weight:600;width:100%;cursor:pointer}
+.btn:hover{background:#e04500}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.metric{background:#fafafa;padding:20px;border-radius:12px;text-align:center}
+.tag{display:inline-block;border:1px solid #ccc;border-radius:20px;padding:8px 14px;font-weight:600}
+.keyword-box{margin-bottom:12px}
+.links a{margin-right:15px;color:#ff4d00;font-weight:600;text-decoration:none}
+.rating span{font-size:26px;cursor:pointer;margin-right:8px}
+.rating span.selected{border-bottom:2px solid #ff4d00}
+.success{color:green;font-weight:600;display:none}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🍽️ BrainBite AI</h1>
+
+<!-- INPUT CARD -->
+<div class="card">
+<h2>Your Current State</h2>
+
+<form id="predictForm">
+<div class="form-grid">
+
+<div>
+<label>Mood</label>
+<select id="mood" required>
+<option value="">Select</option>
+<option value="happy">Happy</option>
+<option value="stressed">Stressed</option>
+<option value="tired">Tired</option>
+<option value="focused">Focused</option>
+</select>
+</div>
+
+<div>
+<label>Sleep Hours</label>
+<input type="number" id="sleep_hours" step="0.5" required>
+</div>
+
+<div>
+<label>Energy Level</label>
+<input type="number" id="energy_level" min="1" max="5" required>
+</div>
+
+<div>
+<label>Hunger</label>
+<input type="number" id="hunger" min="1" max="5" required>
+</div>
+
+<div>
+<label>Time Slot</label>
+<select id="time_slot" required>
+<option value="">Select</option>
+<option value="morning">Morning</option>
+<option value="afternoon">Afternoon</option>
+<option value="evening">Evening</option>
+<option value="night">Night</option>
+</select>
+</div>
+
+<div>
+<label>Next Task</label>
+<select id="next_task" required>
+<option value="">Select</option>
+<option value="meeting">Meeting</option>
+<option value="study">Study</option>
+<option value="rest">Rest</option>
+<option value="workout">Workout</option>
+<option value="sleep">Sleep</option>
+</select>
+</div>
+
+</div>
+
+<br>
+<button class="btn">Get Recommendation</button>
+</form>
+</div>
+
+<!-- RESULT -->
+<div class="card" id="result" style="display:none">
+<h2 id="dish"></h2>
+
+<div class="metrics">
+<div class="metric">
+<h3 id="energyImpact"></h3>
+<p>Energy Impact</p>
+</div>
+<div class="metric">
+<h3 id="productivity"></h3>
+<p>Productivity Score</p>
+</div>
+</div>
+
+<br>
+<h3>Quick Snacks</h3>
+<div id="keywords"></div>
+
+<br>
+<a id="searchZomato" target="_blank">🔍 Search more on Zomato</a><br>
+<a id="searchSwiggy" target="_blank">🔍 Search more on Swiggy</a>
+</div>
+
+<!-- FEEDBACK -->
+<div class="card" id="feedbackCard" style="display:none">
+<h2>Feedback</h2>
+
+<form id="feedbackForm">
+<input id="selectedDish" placeholder="Dish ordered" required>
+
+<br><br>
+<label>Focus After Eating</label>
+<div class="rating" id="focusRating">
+<span data="1">😴</span><span data="2">😐</span><span data="3">🙂</span><span data="4">😊</span><span data="5">🤩</span>
+</div>
+
+<br>
+<label>Energy After Eating</label>
+<div class="rating" id="energyRating">
+<span data="1">🪫</span><span data="2">😑</span><span data="3">😌</span><span data="4">😃</span><span data="5">⚡</span>
+</div>
+
+<br><br>
+<button class="btn">Submit Feedback</button>
+</form>
+
+<p class="success" id="successMsg">✅ Feedback Saved</p>
+</div>
+
+</div>
+
+<script>
+const API="http://127.0.0.1:8000";
+let focusVal=0,energyVal=0,lastCategory="";
+
+predictForm.onsubmit=async(e)=>{
+e.preventDefault();
+
+const payload={
+user_id:1,
+mood:mood.value,
+sleep_hours:Number(sleep_hours.value),
+energy_level:Number(energy_level.value),
+hunger:Number(hunger.value),
+time_slot:time_slot.value,
+next_task:next_task.value
+};
+
+const res=await fetch(API+"/predict",{method:"POST",headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+const data=await res.json();
+
+result.style.display="block";
+feedbackCard.style.display="block";
+
+dish.innerText=data.suggested;
+energyImpact.innerText=data.energy_impact;
+productivity.innerText=data.productivity_score;
+lastCategory=data.suggested;
+
+keywords.innerHTML="";
+data.keywords.forEach((k,i)=>{
+keywords.innerHTML+=`
+<div class="keyword-box">
+<span class="tag">${k}</span>
+<div class="links">
+<a href="${data.zomato_links[i]}" target="_blank">Zomato</a>
+<a href="${data.swiggy_links[i]}" target="_blank">Swiggy</a>
+</div>
+</div>`;
+});
+
+searchZomato.href=data.search_more.zomato;
+searchSwiggy.href=data.search_more.swiggy;
+};
+
+document.querySelectorAll("#focusRating span").forEach(s=>s.onclick=()=>focusVal=s.dataset);
+document.querySelectorAll("#energyRating span").forEach(s=>s.onclick=()=>energyVal=s.dataset);
+
+feedbackForm.onsubmit=async(e)=>{
+e.preventDefault();
+await fetch(API+"/feedback",{method:"POST",headers:{'Content-Type':'application/json'},body:JSON.stringify({
+user_id:1,
+selected_dish:selectedDish.value,
+food_category:lastCategory,
+focus_after:focusVal,
+energy_after:energyVal
+})});
+successMsg.style.display="block";
+};
+</script>
+
+</body>
+</html>

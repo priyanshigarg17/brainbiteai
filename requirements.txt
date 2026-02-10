@@ -1,0 +1,27 @@
+# Backend
+fastapi
+uvicorn
+
+# Database
+SQLAlchemy
+pymysql
+
+# Data & ML
+pandas
+numpy
+scikit-learn
+joblib
+
+# Auth & Security
+python-jose
+passlib[bcrypt]
+python-multipart
+
+# Background jobs / scheduling
+apscheduler
+
+# Environment variables
+python-dotenv
+
+# Optional (logging / utils)
+loguru

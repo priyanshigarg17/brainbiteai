@@ -1,0 +1,19 @@
+#predict
+{
+  "user_id": 1,
+  "mood": "tired",
+  "sleep_hours": 6,
+  "energy_level": 3,
+  "hunger": 7,
+  "time_slot": "evening",
+  "next_task": "study"
+}
+
+#feedback   
+{
+ "user_id": 1,
+ "selected_dish": "sandwich",
+ "food_category": "snack",
+ "focus_after": "medium",
+ "energy_after": "low"
+}

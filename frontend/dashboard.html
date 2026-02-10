@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>BrainBite AI – Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<h2>Welcome to BrainBite AI</h2>
+
+<div class="card">
+  <h3>Your Current State</h3>
+
+  <input id="mood" placeholder="Mood">
+  <input id="sleep" type="number" placeholder="Sleep Hours">
+  <input id="energy" type="number" placeholder="Energy Level (1–5)">
+  <input id="hunger" type="number" placeholder="Hunger (1–10)">
+  <input id="time" placeholder="Time Slot">
+  <input id="task" placeholder="Next Task">
+
+  <button onclick="predict()">Get Recommendation</button>
+</div>
+
+<div class="card" id="result" style="display:none;">
+  <h3>Recommendation</h3>
+  <p id="food"></p>
+  <p id="energyImpact"></p>
+  <p id="productivity"></p>
+
+  <h4>Feedback</h4>
+  <input id="dish" placeholder="What did you eat?">
+  <input id="focus" placeholder="Focus after (low/medium/high)">
+  <input id="energyAfter" placeholder="Energy after (low/medium/high)">
+  <button onclick="sendFeedback()">Submit Feedback</button>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
